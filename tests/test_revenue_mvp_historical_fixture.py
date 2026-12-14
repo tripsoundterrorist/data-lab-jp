@@ -13,7 +13,7 @@ from tests import revenue_mvp_historical_fixture as fixture
 class HistoricalFixtureTests(unittest.TestCase):
     def setUp(self):
         self.actual=(Path(__file__).resolve().parents[1]/'items/index.html').read_bytes()
-        self.baseline=historical_artifact(self.actual)
+        self.baseline=historical_artifact(fixture.pinned_entry_notice_artifact())
         self.candidate=self.baseline.replace((chr(0x5186)+'</p>').encode(),
             (chr(0x5186)+chr(0x301c)+'</p>').encode())
 

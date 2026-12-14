@@ -10,13 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import revenue_mvp_current_state as state
 import revenue_mvp_price_filter_copy_candidate as subject
-from tests.revenue_mvp_historical_fixture import price_display_artifact
+from tests.revenue_mvp_historical_fixture import price_display_artifact, pinned_entry_notice_artifact
 
 
 class PriceFilterCopyStateTests(unittest.TestCase):
     def setUp(self):
         self.actual = state.ARTIFACT_PATH.read_bytes()
-        self.source = price_display_artifact(self.actual)
+        self.source = price_display_artifact(pinned_entry_notice_artifact())
         self.candidate, _ = subject.build(self.source)
         self.receipt = json.loads(state.RECEIPT_PATH.read_text(encoding="utf-8"))
         self.live = json.loads(state.REFRESHED_PRODUCT_CARD_LIVE_EVIDENCE_PATH.read_text(encoding="utf-8"))

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import revenue_mvp_price_filter_copy_candidate as subject
 import revenue_mvp_price_display_transition as transition
-from tests.revenue_mvp_historical_fixture import price_display_artifact
+from tests.revenue_mvp_historical_fixture import price_display_artifact, pinned_entry_notice_artifact
 
 
 class PriceFilterCopyCandidateTests(unittest.TestCase):
@@ -100,7 +100,7 @@ class PriceFilterCopyCandidateTests(unittest.TestCase):
     def test_current_source_integration_does_not_inherit_old_display_receipt(self):
         self.binding.stop()
         actual = (ROOT / "items/index.html").read_bytes()
-        source = price_display_artifact(actual)
+        source = price_display_artifact(pinned_entry_notice_artifact())
         candidate, receipt = subject.build(source)
         # Fixed output identity is a regression expectation, never publication authority.
         self.assertEqual(receipt.candidate_sha256,

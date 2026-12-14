@@ -20,6 +20,15 @@ ENTRY_NOTICE = (
 ).encode('utf-8')
 
 
+def pinned_entry_notice_artifact():
+    """Read the exact pre-performer catalog for historical evidence tests."""
+    fixture = Path(__file__).with_name('fixtures') / 'revenue_mvp_items_entry_notice_15d1e73.html'
+    artifact = display.canonical(fixture.read_bytes())
+    if sha256(artifact).hexdigest() != ENTRY_NOTICE_SHA256:
+        raise ValueError('PINNED_ENTRY_NOTICE_FIXTURE_HASH_INVALID')
+    return artifact
+
+
 def _recover_entry_test_source(artifact_bytes):
     """Recover one pinned test input, not a current-state or eligibility verdict."""
     canonical = display.canonical(artifact_bytes)
@@ -67,7 +76,7 @@ def historical_state_fixture():
     """Explicit test context for old approval, never current LIVE evidence."""
     import json
     import revenue_mvp_current_state as state
-    artifact=historical_artifact(state.ARTIFACT_PATH.read_bytes())
+    artifact=historical_artifact(pinned_entry_notice_artifact())
     receipt=json.loads(state.RECEIPT_PATH.read_text(encoding='utf-8'))
     live=json.loads(state.REFRESHED_PRODUCT_CARD_LIVE_EVIDENCE_PATH.read_text(encoding='utf-8'))
     return state.assess(receipt,artifact,None,None,None,live)
