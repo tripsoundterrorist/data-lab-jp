@@ -78,7 +78,7 @@ class RevenueMvpStaticBuildTests(unittest.TestCase):
         catalog = CatalogParser()
         catalog.feed(files["items/index.html"].decode("utf-8"))
         self.assertEqual(catalog.cards, 100)
-        self.assertIn("discovery.js?v=20260930", catalog.scripts)
+        self.assertIn("discovery.js?v=cast-search-1", catalog.scripts)
         self.assertFalse(any(src.split("?")[0].endswith("items.js")
                              for src in catalog.scripts))
         self.assertIn("items/discovery.js", files)
