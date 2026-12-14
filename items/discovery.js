@@ -39,10 +39,51 @@
       element,
       index,
       title: normalize(element.querySelector("h2")?.textContent || ""),
+      performers: Array.from(element.querySelectorAll?.("[data-performer-name]") ?? [],
+        (entry) => normalize(entry.textContent || "")).filter(Boolean),
       price: priceDigits ? Number(priceDigits) : Number.NaN,
       observed: Number.isFinite(observedValue) ? observedValue : Number.NEGATIVE_INFINITY,
     };
   });
+
+  const picker = document.querySelector('#cast-picker');
+  const castOptions = document.querySelector('#cast-options');
+  const castFilter = document.querySelector('#cast-filter');
+  const castCount = document.querySelector('#cast-count');
+  let selectedName = null;
+  const workCounts = new Map();
+  for (const { element } of cards) {
+    const names = new Set(Array.from(element.querySelectorAll?.('[data-performer-name]') ?? [],
+      node => node.textContent.trim()).filter(Boolean));
+    for (const name of names) workCounts.set(name, (workCounts.get(name) ?? 0) + 1);
+  }
+  for (const name of [...workCounts.keys()].sort((a, b) => a.localeCompare(b, 'ja'))) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute("data-performer", name);
+    button.textContent = `${name}（${workCounts.get(name)}作品）`;
+    button.addEventListener('click', () => {
+      search.value = name;
+      selectedName = name;
+      picker.open = false;
+      priceFilter.dispatchEvent(new Event("change"));
+      picker.querySelector('summary').focus();
+    });
+    castOptions?.append(button);
+  }
+  function filterCast() {
+    if (!castFilter || !castOptions || !castCount) return;
+    const term = normalize(castFilter.value);
+    let visible = 0;
+    for (const button of castOptions.children) {
+      button.hidden = !normalize(button.getAttribute("data-performer") || "").includes(term);
+      if (!button.hidden) visible++;
+    }
+    castCount.textContent = visible ? `${visible}候補` : '該当する出演者がいません。';
+  }
+  castFilter?.addEventListener('input', filterCast);
+  filterCast();
+
 
   const inPriceBand = (price, band) => {
     if (band === "all") return true;
@@ -69,7 +110,9 @@
 
   const update = () => {
     const query = normalize(search.value);
-    const visible = cards.filter((card) => card.title.includes(query) && inPriceBand(card.price, priceFilter.value));
+    const visible = cards.filter((card) =>
+      (selectedName === null ? card.title.includes(query) || card.performers.some((name) => name.includes(query)) : card.performers.includes(normalize(selectedName))) &&
+      inPriceBand(card.price, priceFilter.value));
     const visibleSet = new Set(visible);
     cards.forEach((card) => { card.element.hidden = !visibleSet.has(card); });
     visible.sort(compare).forEach((card) => grid.append(card.element));
@@ -77,7 +120,20 @@
     pageStatus.textContent = visible.length === cards.length ? "全商品を表示" : `${cards.length}件中${visible.length}件を表示`;
   };
 
-  search.addEventListener("input", update);
+  search.addEventListener("input", () => {
+    selectedName = null;
+    update();
+  });
+  document.querySelector("#clear")?.addEventListener("click", () => {
+    selectedName = null;
+    search.value = "";
+    priceFilter.value = "all";
+    sort.value = "original";
+    if (castFilter) castFilter.value = "";
+    filterCast();
+    update();
+    search.focus();
+  });
   priceFilter.addEventListener("change", update);
   sort.addEventListener("change", update);
   document.querySelectorAll(".affiliate-cta-link").forEach((link) => {

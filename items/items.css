@@ -101,3 +101,8 @@ main { width: min(1180px, 100%); margin: auto; padding: 20px 18px 60px; }
 @media (max-width: 950px) { .item-grid { grid-template-columns: repeat(3, 1fr); } .controls { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 700px) { .intro, .detail-hero, .detail-grid { grid-template-columns: 1fr; } .controls { grid-template-columns: 1fr; } .item-grid { grid-template-columns: repeat(2, 1fr); } .set-summary { width: 100%; } }
 @media (max-width: 430px) { .topbar { display: block; padding: 16px; } main { padding-inline: 14px; } .intro, .fallback, .detail-hero, .detail-panel, .data-disclosure { padding: 16px; } .results-head { display: block; } .publication-status { display: inline-block; margin-top: 10px; } .item-grid { grid-template-columns: 1fr; } .affiliate-cta-link { min-height: 52px; } }
+
+#cast-options { display: flex; flex-wrap: wrap; gap: .5rem; max-height: 13rem; overflow-y: auto; }
+#cast-options button { max-width: 100%; overflow-wrap: anywhere; }
+#cast-options button[hidden] { display: none; }
+#cast-picker summary, #cast-options button, #clear { min-height: 44px; cursor: pointer; }
