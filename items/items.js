@@ -16,15 +16,18 @@ function renderAffiliateCta(document, host, publicId) {
   link.href = `/go/${publicId}`;
   link.target = "_blank";
   link.rel = "noopener noreferrer sponsored";
-  link.addEventListener("click", () => trackFunnelEvent("outbound_product_click"));
+  link.addEventListener("click", () => trackFunnelEvent("outbound_product_click", {
+    public_id: publicId,
+    surface: "product_detail",
+  }));
   block.append(link);
   host.append(block);
   return true;
 }
 
-function trackFunnelEvent(name) {
+function trackFunnelEvent(name, context) {
   try {
-    return window.dataLabAnalytics?.trackEvent(name) === true;
+    return window.dataLabAnalytics?.trackEvent(name, context) === true;
   } catch (_) {
     // Measurement must never break the product experience.
     return false;

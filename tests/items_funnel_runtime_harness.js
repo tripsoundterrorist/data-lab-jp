@@ -101,13 +101,13 @@ function indexItem(valid = true) {
   };
 }
 
-function detailItem() {
+function detailItem(affiliateEligible) {
   return {
     public_id: ITEM_ID,
     title: "Runtime fixture",
     image_url: null,
     item_url: "https://www.dmm.co.jp/digital/videoa/-/detail/=/cid=runtimefixture/",
-    affiliate_cta_eligible: false,
+    affiliate_cta_eligible: affiliateEligible,
     metadata: { maker: [], series: [], actress: [], genre: [] },
     current_price: 1980,
     price_observed_at: OBSERVED_AT,
@@ -186,8 +186,9 @@ function documentFixture(page) {
   };
 }
 
-async function runScenario(page, valid = true, grantAfterLoad = false) {
+async function runScenario(page, valid = true, grantAfterLoad = false, affiliateEligible = false) {
   const events = [];
+  const contexts = [];
   const document = documentFixture(page);
   const location = {
     hostname: "127.0.0.1",
@@ -205,14 +206,15 @@ async function runScenario(page, valid = true, grantAfterLoad = false) {
       public_schema_version: "0.1",
       generated_at: OBSERVED_AT,
       as_of: OBSERVED_AT,
-      item: detailItem(),
+      item: detailItem(affiliateEligible),
     }],
   ]);
   const window = {
     location,
     dataLabAnalytics: grantAfterLoad ? undefined : {
-      trackEvent(name) {
+      trackEvent(name, context) {
         events.push(name);
+        contexts.push(context === undefined ? undefined : { ...context });
         return true;
       },
     },
@@ -246,7 +248,7 @@ async function runScenario(page, valid = true, grantAfterLoad = false) {
     document.trigger("dataLabAnalyticsReady");
     document.trigger("dataLabAnalyticsReady");
   }
-  return { document, events };
+  return { document, events, contexts };
 }
 
 (async () => {
@@ -263,6 +265,19 @@ async function runScenario(page, valid = true, grantAfterLoad = false) {
   assert.strictEqual(officialLinks.length, 1);
   officialLinks[0].trigger("click");
   assert.deepStrictEqual(detail.events, ["view_item", "outbound_product_click"]);
+
+  assert.deepStrictEqual(detail.contexts, [undefined, undefined]);
+
+  const affiliateDetail = await runScenario("detail", true, false, true);
+  const ads = affiliateDetail.document.elements.get("detail-root").querySelectorAll(".affiliate-cta-link");
+  assert.strictEqual(ads.length, 1);
+  assert.strictEqual(ads[0].href, `/go/${ITEM_ID}`);
+  ads[0].trigger("click");
+  assert.deepStrictEqual(affiliateDetail.events, ["view_item", "outbound_product_click"]);
+  assert.deepStrictEqual(affiliateDetail.contexts, [undefined, {
+    public_id: ITEM_ID,
+    surface: "product_detail",
+  }]);
 
   const delayedIndex = await runScenario("index", true, true);
   assert.deepStrictEqual(delayedIndex.events, ["view_item_list"]);
