@@ -114,13 +114,18 @@ class RevenueMvpItemUiTests(unittest.TestCase):
         self.assertIn('trackFunnelEvent("select_item")', self.script)
         self.assertIn('trackFunnelEvent("outbound_product_click")', self.script)
 
-    def test_funnel_events_do_not_send_product_attributes(self):
+    def test_funnel_events_allow_only_opaque_affiliate_detail_context(self):
         calls = re.findall(r'trackFunnelEvent\(([^)]*)\)', self.script)
-        self.assertTrue(calls)
+        detail_click = (
+            '"outbound_product_click", { public_id: publicId, '
+            'surface: "product_detail", }'
+        )
+        normalized = [" ".join(arguments.split()) for arguments in calls]
+        self.assertEqual(normalized.count(detail_click), 1)
         self.assertTrue(all(
-            arguments in {"name", "currentViewEvent"}
+            arguments in {"name, context", "currentViewEvent", detail_click}
             or re.fullmatch(r'"[a-z_]+"', arguments)
-            for arguments in calls
+            for arguments in normalized
         ))
 
     def test_runtime_funnel_integration(self):
