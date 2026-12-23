@@ -421,7 +421,10 @@ function renderDetail(item) {
     official.href = item.item_url;
     official.target = "_blank";
     official.rel = "noopener noreferrer";
-    official.addEventListener("click", () => trackFunnelEvent("outbound_product_click"));
+    official.addEventListener("click", () => trackFunnelEvent("outbound_product_click", {
+      public_id: item.public_id,
+      surface: "product_detail",
+    }));
     external.append(official);
     copy.append(external);
   }
