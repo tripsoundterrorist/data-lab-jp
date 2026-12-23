@@ -112,18 +112,20 @@ class RevenueMvpItemUiTests(unittest.TestCase):
             self.script.rindex("validateManifest(manifest)"),
         )
         self.assertIn('trackFunnelEvent("select_item")', self.script)
-        self.assertIn('trackFunnelEvent("outbound_product_click")', self.script)
+        self.assertIn('trackFunnelEvent("outbound_product_click", {', self.script)
 
-    def test_funnel_events_allow_only_opaque_affiliate_detail_context(self):
+    def test_funnel_events_allow_only_opaque_detail_click_context(self):
         calls = re.findall(r'trackFunnelEvent\(([^)]*)\)', self.script)
         detail_click = (
             '"outbound_product_click", { public_id: publicId, '
             'surface: "product_detail", }'
         )
         normalized = [" ".join(arguments.split()) for arguments in calls]
+        official_click = detail_click.replace("publicId", "item.public_id")
         self.assertEqual(normalized.count(detail_click), 1)
+        self.assertEqual(normalized.count(official_click), 1)
         self.assertTrue(all(
-            arguments in {"name, context", "currentViewEvent", detail_click}
+            arguments in {"name, context", "currentViewEvent", detail_click, official_click}
             or re.fullmatch(r'"[a-z_]+"', arguments)
             for arguments in normalized
         ))

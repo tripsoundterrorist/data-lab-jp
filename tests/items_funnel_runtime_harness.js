@@ -266,7 +266,10 @@ async function runScenario(page, valid = true, grantAfterLoad = false, affiliate
   officialLinks[0].trigger("click");
   assert.deepStrictEqual(detail.events, ["view_item", "outbound_product_click"]);
 
-  assert.deepStrictEqual(detail.contexts, [undefined, undefined]);
+  assert.deepStrictEqual(detail.contexts, [undefined, {
+    public_id: ITEM_ID,
+    surface: "product_detail",
+  }]);
 
   const affiliateDetail = await runScenario("detail", true, false, true);
   const ads = affiliateDetail.document.elements.get("detail-root").querySelectorAll(".affiliate-cta-link");
